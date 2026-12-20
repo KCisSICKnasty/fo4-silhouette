@@ -1,7 +1,7 @@
 {
   "mod": "Silhouette",
   "name": "Silhouette",
-  "version": "0.6.3",
+  "version": "0.6.4",
   "author": "DuduPhudu",
   "nexus": 109439,
   "requires": [
@@ -26,6 +26,7 @@
         "- [[requirements]]: what has to be installed, and how bodies must be built",
         "- [[settings]]: every MCM option, with its value now",
         "- [[compat]]: other mods, companions, outfits",
+        "- [[controls]]: the keys, and what to use with a controller",
         "- [[problems]]: what to check when a body does not change"
       ]
     },
@@ -66,6 +67,8 @@
         "- **Apply** keeps it. **Cancel** puts back exactly what they had.",
         "Companions nearby are held still too. The window does not open in combat.",
         "",
+        "> With a controller, see [[controls]].",
+        "",
         "# Hotkeys in the world",
         "Without the window, try presets on them where they stand. Bind the keys in MCM > Silhouette > The NPC in your sights.",
         "- Pick the NPC in your sights: {key:Silhouette:pick|not set}",
@@ -76,6 +79,28 @@
         "# Also in MCM",
         "The NPC in your sights: a preset list a sex, **Give them this preset**, **Reset** (Silhouette decides again) and **Which body do they have?**",
         "> Your own presets have no picture: the pictures are drawn when Silhouette is built. Click one to see it on the character."
+      ]
+    },
+    {
+      "id": "controls",
+      "title": "Controls",
+      "text": [
+        "# Keyboard and mouse",
+        "Set these in MCM > Silhouette > The NPC in your sights, at the bottom of the page. Until you bind one there, none is set.",
+        "- Open or close the picker window: {key:Silhouette:window|not set}",
+        "- Pick the NPC in your sights: {key:Silhouette:pick|not set}",
+        "- Try the next / previous preset on them: {key:Silhouette:next|not set} / {key:Silhouette:previous|not set}",
+        "- Keep the preset they are trying on: {key:Silhouette:keep|not set}",
+        "- Put back the body they had: {key:Silhouette:cancel|not set}",
+        "- In the window (fixed keys): click a preset or step with the arrow keys to try it on, Page Up / Page Down pages, Enter apply, Esc or Tab cancel.",
+        "",
+        "# Controller",
+        "- The six hotkeys above are keyboard only: MCM hotkeys cannot hold a pad button.",
+        "- Open the window: MCM > Silhouette > The NPC in your sights > **Open the picker window** (it opens when you close the menu). For yourself: Bodies > **Try presets on in the picker window**.",
+        "- The window is built for the mouse and keyboard. With only a controller, choose bodies in MCM instead:",
+        "- Someone else: aim at them, then MCM > Silhouette > The NPC in your sights: pick a preset in the list, **Give them this preset**, or **Reset**.",
+        "- Yourself: MCM > Silhouette > Bodies: pick a preset, then **Apply to my character**.",
+        "> Your own BodySlide presets are only in the window and the hotkeys, not in the MCM lists (see [[yours]])."
       ]
     },
     {

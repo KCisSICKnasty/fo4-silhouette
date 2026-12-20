@@ -1688,3 +1688,10 @@ body, the picker window, your character, your own presets, ORefit, requirements,
 when a body does not change. Key and setting tokens show the player's own binds and values. A soft integration: no
 plugin, master or script; without Wiki Framework the file does nothing. make-release refuses a manual whose "version"
 is not VERSION and an archive without it. Checked with WikiFrameworkTests.exe: 0 problems. 0.6.3.
+
+**Amended (0.6.4, owner via the Watcher, 2026-12-20: every manual explains keys AND controllers).** An eleventh page,
+`controls` (Wiki Framework's standard shape): the six MCM hotkeys with their live binds and where to set them, the
+window's fixed keys (arrows, Page Up/Down, Enter, Esc/Tab), and for a controller: the hotkeys are keyboard only (MCM
+cannot hold a pad button), the window opens from MCM, and the MCM pages (Give them this preset, Reset, Apply to my
+character) are the controller route. No gamepad code: S-79 0.3.1 dropped the menu input context, so the window does
+not claim the pad, and the manual does not promise pad buttons in it.
