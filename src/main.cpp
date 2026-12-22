@@ -1,6 +1,7 @@
 #include "Camera.h"
 #include "CoSave.h"
 #include "Game.h"
+#include "Pad.h"
 #include "Papyrus.h"
 #include "Sinks.h"
 
@@ -71,6 +72,7 @@ namespace
 			if (a_message->data) {
 				SH::Game::Load();
 				SH::Sinks::Attach();
+				SH::Pad::Install();
 			}
 			break;
 		case F4SE::MessagingInterface::kPreLoadGame:
@@ -98,8 +100,8 @@ namespace
 			if (a_message->data) {
 				SH::Game::NoteGameLoaded();
 			}
-			logger::info("after loading{}: {} record(s); {}", a_message->data ? "" : " (the load FAILED)", SH::Game::TheDirector().RecordCount(),
-				SH::Sinks::Status());
+			logger::info("after loading{}: {} record(s); {}, {}", a_message->data ? "" : " (the load FAILED)", SH::Game::TheDirector().RecordCount(),
+				SH::Sinks::Status(), SH::Pad::Status());
 			break;
 		default:
 			break;

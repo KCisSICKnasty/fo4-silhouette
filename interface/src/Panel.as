@@ -254,6 +254,29 @@ package {
 			return ours;
 		}
 
+		// 0.6.5, the gamepad (Dudu 12-22: every mod gamepad friendly). The window is registered without the menu
+		// input context (0.3.1), so the game never hands it the pad's controls: the plugin reads the pad itself
+		// (src/Pad.cpp) and calls this, once per press. A Accept, B Cancel, the D-pad or left stick a step,
+		// the bumpers a page, the triggers the filter, X switches Them and Me. Never sets _userEvents: that is
+		// about the keyboard's arrows only.
+		public function PadEvent(a_control:String):void {
+			Note("pad " + a_control);
+			var early:Boolean = !_ready || getTimer() - _readyAt < 400;
+			switch (a_control) {
+				case "Accept":    if (!early) { Apply(); } break;
+				case "Cancel":    if (!early) { Cancel(); } break;
+				case "Up":        Step(-COLS); break;
+				case "Down":      Step(COLS); break;
+				case "Left":      Step(-1); break;
+				case "Right":     Step(1); break;
+				case "LShoulder": Scroll(-COLS * ROWS); break;
+				case "RShoulder": Scroll(COLS * ROWS); break;
+				case "LTrigger":  NextFilter(-1); break;
+				case "RTrigger":  NextFilter(1); break;
+				case "XButton":   Target(_mode == "me" ? "them" : "me"); break;
+			}
+		}
+
 		// ---- inside
 
 		private function OnStage(e:Event):void {

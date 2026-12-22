@@ -1,7 +1,7 @@
 {
   "mod": "Silhouette",
   "name": "Silhouette",
-  "version": "0.6.4",
+  "version": "0.6.5",
   "author": "DuduPhudu",
   "nexus": 109439,
   "requires": [
@@ -67,7 +67,7 @@
         "- **Apply** keeps it. **Cancel** puts back exactly what they had.",
         "Companions nearby are held still too. The window does not open in combat.",
         "",
-        "> With a controller, see [[controls]].",
+        "> With a controller: A apply, B cancel, D-pad or left stick to step, X for Them / Me; all of it in [[controls]].",
         "",
         "# Hotkeys in the world",
         "Without the window, try presets on them where they stand. Bind the keys in MCM > Silhouette > The NPC in your sights.",
@@ -95,12 +95,11 @@
         "- In the window (fixed keys): click a preset or step with the arrow keys to try it on, Page Up / Page Down pages, Enter apply, Esc or Tab cancel.",
         "",
         "# Controller",
-        "- The six hotkeys above are keyboard only: MCM hotkeys cannot hold a pad button.",
         "- Open the window: MCM > Silhouette > The NPC in your sights > **Open the picker window** (it opens when you close the menu). For yourself: Bodies > **Try presets on in the picker window**.",
-        "- The window is built for the mouse and keyboard. With only a controller, choose bodies in MCM instead:",
-        "- Someone else: aim at them, then MCM > Silhouette > The NPC in your sights: pick a preset in the list, **Give them this preset**, or **Reset**.",
-        "- Yourself: MCM > Silhouette > Bodies: pick a preset, then **Apply to my character**.",
-        "> Your own BodySlide presets are only in the window and the hotkeys, not in the MCM lists (see [[yours]])."
+        "- In the window: D-pad or left stick to try the next preset on, LB / RB pages, LT / RT the filter, X switches Them and Me, **A** apply, **B** cancel.",
+        "- The six hotkeys are keyboard only (MCM hotkeys cannot hold a pad button); the window does everything they do.",
+        "- In MCM too: The NPC in your sights > **Give them this preset** or **Reset**; Bodies > **Apply to my character**.",
+        "> Your own BodySlide presets are in the window and the hotkeys, not in the MCM lists (see [[yours]])."
       ]
     },
     {

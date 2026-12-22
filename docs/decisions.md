@@ -1695,3 +1695,18 @@ window's fixed keys (arrows, Page Up/Down, Enter, Esc/Tab), and for a controller
 cannot hold a pad button), the window opens from MCM, and the MCM pages (Give them this preset, Reset, Apply to my
 character) are the controller route. No gamepad code: S-79 0.3.1 dropped the menu input context, so the window does
 not claim the pad, and the manual does not promise pad buttons in it.
+
+## S-104 — The picker window takes the gamepad (Dudu 12-22, 0.6.5)
+
+Dudu, #management 12-22: "All our mods should be gamepad friendly. No exceptions." The window had no pad at all: it is
+registered without the menu input context (S-79, 0.3.1), so the game never hands its movie the pad's menu controls
+(Quartermaster measured the same with the same flags, its 1.0.5). The plugin now reads the pad itself (`src/Pad.cpp`,
+Quartermaster's pattern, live since its 1.6.2): a hook on MenuControls' receiver passes, while the window is open, the
+pad's buttons and the left stick to `Menu_mc.PadEvent`, and keeps B from the game's menus while open and until it is let
+go (it opens the Pip-Boy). The window's open state comes from the UI's open/close events, never a per-input menu lookup.
+A apply, B cancel, D-pad or left stick a step (the preset goes on), LB/RB a page, LT/RT the filter, X Them/Me.
+
+No pad combos in the world: every gameplay pad button is bound (the control map in Fallout4.exe), and the five try-on
+hotkeys do what the window does. The window opens from MCM (Open the picker window; Bodies > Try presets on in the
+picker window), and MCM's Give them this preset / Reset / Apply to my character work with the pad. The manual's
+Controls page says so.

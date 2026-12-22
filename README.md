@@ -5,7 +5,7 @@ keeps it: an ordinary one most often, an unflattering one less often, a conventi
 rarely, from Silhouette's own pool. The Commonwealth's named people -- companions and major NPCs -- each
 have a body of their own.
 
-**Status:** 0.6.4 (the manual's Controls page: keys, and the controller route). 0.6.3: an in-game manual for Wiki Framework (`data/WikiFramework/Silhouette.json`). 0.6.2: the picker window fits ultrawide screens. 0.6.1: shorter MCM help text, readable at MCM's size. 0.6.0: your own presets on NPCs (S-99, off by default) and the named people of Tales from
+**Status:** 0.6.5 (the picker window works with a controller). 0.6.4: the manual's Controls page. 0.6.3: an in-game manual for Wiki Framework (`data/WikiFramework/Silhouette.json`). 0.6.2: the picker window fits ultrawide screens. 0.6.1: shorter MCM help text, readable at MCM's size. 0.6.0: your own presets on NPCs (S-99, off by default) and the named people of Tales from
 the Commonwealth and America Rising 2 (S-100). The picker window (S-79) -- choose anyone's body, or your own, from a grid of pictures,
 live on them while the camera frames them. One plugin for old-gen 1.10.163 and Anniversary 1.11.x through
 Runtime Database (S-75); your own BodySlide presets in the picker (S-76); the Diamond City pack (S-77); one

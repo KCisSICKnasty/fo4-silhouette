@@ -4,6 +4,8 @@ cmake_minimum_required(VERSION 3.21)
 # archive can never disagree about it.
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" SILHOUETTE_VERSION)
 string(STRIP "${SILHOUETTE_VERSION}" SILHOUETTE_VERSION)
+# A bump re-runs the configure: file(READ) alone is configure-time, and a plain --build kept the old version (0.6.5).
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/VERSION")
 
 # Static libraries, shared CRT: an F4SE plugin is one DLL, with no spdlog.dll or fmt.dll beside it.
 set(VCPKG_TARGET_TRIPLET "x64-windows-static-md" CACHE STRING "")
@@ -51,6 +53,8 @@ set(SOURCES
 	"src/EventSources.cpp"
 	"src/Game.h"
 	"src/Game.cpp"
+	"src/Pad.h"
+	"src/Pad.cpp"
 	"src/Papyrus.h"
 	"src/Papyrus.cpp"
 	"src/Plan.h"
