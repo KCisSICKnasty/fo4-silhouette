@@ -51,6 +51,8 @@ package {
 		private var _mode:String = "";
 		private var _atlas:String = "";     // img:// of the atlas of the target's sex, "" none mounted
 		private var _busy:Boolean = false;  // a Them / Me switch is loading: clicks wait for its list
+		private var _towards:String = "";   // ... towards this mode
+		private var _wantMode:String = "";  // a switch asked for while one was loading: made once it is in
 		private var _closing:Boolean = false;   // Apply or Cancel was sent: nothing more is
 		private var _closingAt:int = 0;         // ... at this time: a close that never comes stops blocking
 		private var _readyAt:int = 0;           // when the window was ready: the key that opened it is not a Cancel
@@ -135,7 +137,11 @@ package {
 
 		public function Connect(a_f4se:Object):void {
 			_f4se = a_f4se;
-			Ready();
+			if (_ready) {
+				Send("Silhouette_WindowReady");  // Begin came first and could not say so: nothing to talk through yet
+			} else {
+				Ready();
+			}
 		}
 
 		// Whose body: a name to show, whether an NPC was aimed at ("Them" works), "them" or "me", their sex, which
@@ -168,6 +174,11 @@ package {
 			_busy = false;
 			alpha = 1.0;
 			Refilter();
+			if (_wantMode != "") {
+				var want:String = _wantMode;
+				_wantMode = "";
+				Target(want);
+			}
 		}
 
 		// A new opening. F4SE keeps the movie between openings (measured, the owner's log 2026-10-02: a second
@@ -178,6 +189,8 @@ package {
 			_closing = false;
 			_busy = false;
 			_userEvents = false;
+			_towards = "";
+			_wantMode = "";
 			alpha = 1.0;
 			_names = [];
 			_kinds = [];
@@ -273,7 +286,10 @@ package {
 				case "RShoulder": Scroll(COLS * ROWS); break;
 				case "LTrigger":  NextFilter(-1); break;
 				case "RTrigger":  NextFilter(1); break;
-				case "XButton":   Target(_mode == "me" ? "them" : "me"); break;
+				case "XButton":
+					var now:String = _wantMode != "" ? _wantMode : (_busy ? _towards : _mode);
+					Target(now == "me" ? "them" : "me");
+					break;
 			}
 		}
 
@@ -422,10 +438,18 @@ package {
 		}
 
 		private function Target(a_mode:String):void {
-			if (_busy || _closing || a_mode == _mode || (a_mode == "them" && !_canThem)) {
+			if (_closing || (a_mode == "them" && !_canThem)) {
+				return;
+			}
+			if (_busy) {
+				_wantMode = a_mode;  // 0.6.5: X twice in a row dropped the second, and the pad went on with the wrong tab
+				return;
+			}
+			if (a_mode == _mode) {
 				return;
 			}
 			_busy = true;  // until the other one's list arrives: a click now would name a card of this list
+			_towards = a_mode;
 			alpha = 0.6;
 			Send("Silhouette_WindowTarget", a_mode);
 		}

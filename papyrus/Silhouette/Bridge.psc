@@ -205,6 +205,7 @@ Bool _winClosing = False    ; the close is putting things back: no new window un
 Bool _winPicking = False    ; a try is being put on
 Int _winWantIndex = -1      ; the latest try asked for, -1 none ...
 Int _winLoaded = 0          ; the session whose contents were sent: the window's two "ready"s load it once
+Int _winBegun = 0           ; the session the window was told to start (Begin): a "ready" from before it is not loaded
 ; The player's controls, off while the window is open: a custom menu does not take them by itself, and the mouse
 ; and keys went on moving, aiming and looking behind it (the owner's test of 0.3.1, 2026-10-01; ScreenArcherMenu
 ; does the same with an InputEnableLayer).
@@ -307,6 +308,9 @@ Function OpenWindowOn(Int aiTarget)
 		Utility.WaitMenuMode(0.05)
 		i += 1
 	EndWhile
+	; 0.6.5: a first opening's own "ready" can land while this waits; loaded then, Begin wiped it again and the
+	; window stayed empty -- "Silhouette", 0 of 0 presets (Fo4-mcp's test, 12-22). Only a "ready" after Begin loads.
+	_winBegun = session
 	If WindowLive(session)
 		UI.Invoke(WindowMenu, "root1.Menu_mc.Begin")
 	EndIf
@@ -344,7 +348,7 @@ Function OnWindowNote(String asNote)
 EndFunction
 
 Function OnWindowReady()
-	If !_winOpen || _winLoaded == _winSession
+	If !_winOpen || _winBegun != _winSession || _winLoaded == _winSession
 		Return
 	EndIf
 	_winLoaded = _winSession
