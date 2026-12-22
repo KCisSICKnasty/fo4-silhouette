@@ -150,7 +150,9 @@ package {
 		public function SetTarget(a_name:String, a_canThem:Boolean, a_mode:String, a_female:Boolean, a_build:String):void {
 			_title.text = a_name;
 			_canThem = a_canThem;
-			_mode = a_mode;
+			// 0.6.5: Papyrus hands its string literals back in whichever case was interned first ("Me" for "me"):
+			// X from Me asked for "me" again and never left it (Fo4-mcp's test, 12-22). Compared in lower case here.
+			_mode = a_mode.toLowerCase();
 			if (_mode == "me" && FILTERS[_filter] == "Yours") {
 				_filter = 0;  // the player's own presets are offered for NPCs only
 			}
