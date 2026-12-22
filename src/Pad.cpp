@@ -1,5 +1,7 @@
 #include "Pad.h"
 
+#include <unordered_set>
+
 namespace SH::Pad
 {
 	namespace
@@ -97,16 +99,56 @@ namespace SH::Pad
 			}
 		}
 
-		// B is the game's Pip-Boy button, and the window leaves the game's menus on (Esc still closes it): the Pip-Boy
-		// would open over the window (Quartermaster 1.6.2, aoinanaya). While the window is open, and after it closed on
-		// B until that B is let go (the Pip-Boy opens on the release), the game's menu controls never see B.
-		constexpr std::uint32_t kB = 0x2000;
-		bool                    g_eatB = false;
+		// While the window is open it owns the pad, and Esc and Tab: the game's menu controls see none of them. Fo4-mcp's
+		// pad test (12-22): the window had none of the game's menu context, yet the game still read the pad and the keys
+		// in its own handlers -- B opened the Pip-Boy (Quartermaster 1.6.2), LT closed the window, Esc closed it AND
+		// opened the pause menu. A button pressed while it was open is kept from the game until it is let go, so the
+		// press that closed the window does not act after (the Pip-Boy opens on B's release). Esc and Tab are the
+		// window's Cancel, sent from here: the movie may never see a key the game's controls did not pass on.
+		constexpr std::uint32_t kEsc = 0x1B;  // keyboard idCodes are Windows VK codes
+		constexpr std::uint32_t kTab = 0x09;
+		std::unordered_set<std::uint64_t> g_held;  // (device << 32 | code) pressed while open, not yet let go
 
-		bool IsPadB(const RE::InputEvent* a_event)
+		std::uint64_t KeyOf(const RE::ButtonEvent& a_button)
 		{
-			const auto* button = a_event->As<RE::ButtonEvent>();
-			return button && button->device.get() == RE::INPUT_DEVICE::kGamepad && (static_cast<std::uint32_t>(button->idCode) & 0xFFFF) == kB;
+			return (static_cast<std::uint64_t>(static_cast<std::uint32_t>(a_button.device.get())) << 32) |
+			       static_cast<std::uint32_t>(a_button.idCode);
+		}
+
+		bool IsPad(const RE::InputEvent* a_event)
+		{
+			return a_event->device.get() == RE::INPUT_DEVICE::kGamepad;
+		}
+
+		bool IsCancelKey(const RE::ButtonEvent& a_button)
+		{
+			const auto code = static_cast<std::uint32_t>(a_button.idCode);
+			return a_button.device.get() == RE::INPUT_DEVICE::kKeyboard && (code == kEsc || code == kTab);
+		}
+
+		// Whether the game's menu controls must not see this event.
+		bool Eat(const RE::InputEvent* a_event, bool a_open)
+		{
+			if (const auto* button = a_event->As<RE::ButtonEvent>()) {
+				const auto key = KeyOf(*button);
+				const bool ours = IsPad(a_event) || IsCancelKey(*button);
+				if (a_open && ours) {
+					if (button->value != 0.0F) {
+						g_held.insert(key);
+					} else {
+						g_held.erase(key);
+					}
+					return true;
+				}
+				if (g_held.contains(key)) {
+					if (button->value == 0.0F) {
+						g_held.erase(key);
+					}
+					return true;
+				}
+				return false;
+			}
+			return a_open && IsPad(a_event);  // the sticks
 		}
 
 		void Hook(RE::BSInputEventReceiver* a_this, const RE::InputEvent* a_queue)
@@ -115,10 +157,15 @@ namespace SH::Pad
 			if (a_queue && open) {
 				for (auto* e = a_queue; e; e = e->next) {
 					if (const auto* button = e->As<RE::ButtonEvent>()) {
-						if (button->device.get() == RE::INPUT_DEVICE::kGamepad && button->QJustPressed()) {
+						if (!button->QJustPressed()) {
+							continue;
+						}
+						if (IsPad(e)) {
 							if (const auto control = ControlOf(static_cast<std::uint32_t>(button->idCode) & 0xFFFF); !control.empty()) {
 								Send(control);
 							}
+						} else if (IsCancelKey(*button)) {
+							Send("Cancel"sv);
 						}
 					} else if (const auto* stick = e->As<RE::ThumbstickEvent>()) {
 						if (stick->idCode == RE::ThumbstickEvent::kLeft) {
@@ -133,24 +180,14 @@ namespace SH::Pad
 			if (!original) {
 				return;
 			}
-			bool releasedB = false;
-			for (auto* e = a_queue; e; e = e->next) {
-				if (IsPadB(e)) {
-					if (e->As<RE::ButtonEvent>()->value != 0.0F) {
-						g_eatB = g_eatB || open;
-					} else {
-						releasedB = true;
-					}
-				}
-			}
-			// B is unlinked for the game's menu controls only and linked back after: the queue is the game's.
+			// What is eaten is unlinked for the game's menu controls only and linked back after: the queue is the game's.
 			const RE::InputEvent*                                    head = a_queue;
-			std::vector<std::pair<RE::InputEvent*, RE::InputEvent*>> relink;  // (the event before B, B)
-			if ((g_eatB || open) && a_queue) {
+			std::vector<std::pair<RE::InputEvent*, RE::InputEvent*>> relink;  // (the event before it, it)
+			if (a_queue && (open || !g_held.empty())) {
 				RE::InputEvent* prev = nullptr;
 				for (auto* e = const_cast<RE::InputEvent*>(a_queue); e;) {
 					auto* next = e->next;
-					if (IsPadB(e)) {
+					if (Eat(e, open)) {
 						if (prev) {
 							relink.emplace_back(prev, e);
 							prev->next = next;
@@ -162,9 +199,6 @@ namespace SH::Pad
 					}
 					e = next;
 				}
-			}
-			if (releasedB) {
-				g_eatB = false;
 			}
 			if (head) {
 				original(a_this, head);
