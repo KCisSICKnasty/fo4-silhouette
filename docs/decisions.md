@@ -1710,3 +1710,18 @@ No pad combos in the world: every gameplay pad button is bound (the control map 
 hotkeys do what the window does. The window opens from MCM (Open the picker window; Bodies > Try presets on in the
 picker window), and MCM's Give them this preset / Reset / Apply to my character work with the pad. The manual's
 Controls page says so.
+
+## S-105 — Why the window did not open goes in the log; a fight means a hostile fighting you (12-24, 0.6.6)
+
+General-mods' tests (12-24) saw the picker not open, with nothing in Silhouette.log after the pick line.
+`OpenWindowOn` had five silent ways out. Two could hold for the rest of a session:
+
+- **The combat flag.** `IsInCombat()` stays True after a fight while the player still has a friendly as a
+  target (Fallout-collection, 12-23). A fight now means a living, hostile, non-teammate actor in combat that
+  aims at the player or is within 4096 units: NPCs, creatures, robots and turrets, searched within 8192.
+  When the flag is on and no such actor is found, the log says so and the window opens.
+- **A refused menu.** If the game never opened the menu (another menu in the way), `_winOpen` stayed True and
+  every later press returned at once. After the 2 s wait it is given up and the controls come back. A late
+  opening is closed again.
+
+Every way out logs "window: not opened - <why>". The messages on screen are unchanged.

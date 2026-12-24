@@ -251,18 +251,26 @@ Function OpenWindowAfterMenu(Int aiTarget)
 EndFunction
 
 Function OpenWindowOn(Int aiTarget)
-	If UI.IsMenuOpen(WindowMenu) || _winOpen
+	; 0.6.6: every way out says why in Silhouette.log -- a window that did not open left no trace (12-24).
+	If UI.IsMenuOpen(WindowMenu)
+		WindowRefused("it is open already")
+		Return
+	EndIf
+	If _winOpen
+		WindowRefused("the last opening is still under way")
 		Return
 	EndIf
 	If _winClosing
+		WindowRefused("the last close is still putting things back")
 		Debug.Notification("Silhouette: the window is still putting things back - a moment.")
 		Return
 	EndIf
 	If !_looksMenu
+		WindowRefused("LooksMenu is not loaded")
 		Debug.MessageBox("Silhouette: LooksMenu is not loaded, so no body can be shaped: its BodyGen is what gives every body.")
 		Return
 	EndIf
-	If Game.GetPlayer().IsInCombat()
+	If PlayerFighting()
 		Debug.Notification("Silhouette: not in combat.")
 		Return
 	EndIf
@@ -308,12 +316,71 @@ Function OpenWindowOn(Int aiTarget)
 		Utility.WaitMenuMode(0.05)
 		i += 1
 	EndWhile
+	; 0.6.6: the game can refuse the menu (another menu in the way). Left marked open, every later opening
+	; was turned away for the rest of the session; now it is given up, and a late opening is closed again.
+	If !UI.IsMenuOpen(WindowMenu) && WindowLive(session)
+		_winOpen = False
+		_winSession += 1
+		WindowUnlockControls()
+		WindowRefused("the game did not open it (another menu in the way?) - press again")
+		Return
+	EndIf
 	; 0.6.5: a first opening's own "ready" can land while this waits; loaded then, Begin wiped it again and the
 	; window stayed empty -- "Silhouette", 0 of 0 presets (Fo4-mcp's test, 12-22). Only a "ready" after Begin loads.
 	_winBegun = session
 	If WindowLive(session)
 		UI.Invoke(WindowMenu, "root1.Menu_mc.Begin")
 	EndIf
+EndFunction
+
+Function WindowRefused(String asWhy)
+	If _plugin
+		Silhouette:DLL.Log("window: not opened - " + asWhy)
+	EndIf
+EndFunction
+
+; 0.6.6: a fight is someone hostile fighting the player: alive, not a teammate, in combat, and aiming at the
+; player or within 4096 units. The game's own flag alone stayed on after a fight while the player still had a
+; friendly as a target (Fallout-collection, 12-23), and the window refused for good.
+Bool Function PlayerFighting()
+	Actor player = Game.GetPlayer()
+	If !player.IsInCombat()
+		Return False
+	EndIf
+	Int k = 0
+	While k < 4
+		Int id = 0x13794            ; ActorTypeNPC
+		If k == 1
+			id = 0x13795            ; ActorTypeCreature
+		ElseIf k == 2
+			id = 0x2CB73            ; ActorTypeRobot
+		ElseIf k == 3
+			id = 0xB2BF3            ; ActorTypeTurret
+		EndIf
+		Keyword kind = Game.GetFormFromFile(id, "Fallout4.esm") as Keyword
+		ObjectReference[] found = None
+		If kind
+			found = player.FindAllReferencesWithKeyword(kind, 8192.0)
+		EndIf
+		Int i = 0
+		While found && i < found.Length
+			Actor a = found[i] as Actor
+			If a && a != player && !a.IsDead() && a.IsInCombat() && !a.IsPlayerTeammate() && a.IsHostileToActor(player)
+				If a.GetCombatTarget() == player || a.GetDistance(player) <= 4096.0
+					If _plugin
+						WindowRefused("in combat with " + Silhouette:DLL.NameOf(a.GetFormID()))
+					EndIf
+					Return True
+				EndIf
+			EndIf
+			i += 1
+		EndWhile
+		k += 1
+	EndWhile
+	If _plugin
+		Silhouette:DLL.Log("window: the game says you are in combat, but nobody hostile is fighting you - it opens")
+	EndIf
+	Return False
 EndFunction
 
 ; Movement, fighting, looking, the camera switch, sneaking, activating, the journal, VATS, favourites, running and
@@ -594,6 +661,10 @@ Event OnMenuOpenCloseEvent(string asMenuName, bool abOpening)
 			UnregisterForMenuOpenCloseEvent("PauseMenu")
 			OpenWindowOn(_winAfterTarget)
 		EndIf
+		Return
+	EndIf
+	If asMenuName == WindowMenu && abOpening && !_winOpen && !_winClosing
+		UI.CloseMenu(WindowMenu)  ; 0.6.6: an opening that came after it was given up
 		Return
 	EndIf
 	If asMenuName != WindowMenu || abOpening || !_winOpen
